@@ -1,0 +1,916 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "华为海外营销数据 API（只读）",
+    "version": "1.0.0",
+    "description": "华为终端海外内容营销数据：TikTok 与 Instagram 的品类份额、视频、达人、竞品投放、发布会、官号报告。数字只能引用接口返回的内容，不要估算或编造。"
+  },
+  "servers": [
+    {
+      "url": "https://hw-web.dso100.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/tiktok/meta": {
+      "get": {
+        "operationId": "getMeta",
+        "summary": "数据概况",
+        "description": "可用的品牌、品类、关键词，以及数据最近更新时间。回答\"最近\"之前先看它。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/videos/search": {
+      "post": {
+        "operationId": "searchVideos",
+        "summary": "搜索 TikTok 视频",
+        "description": "按关键词、市场、品牌、品类、机型搜视频，默认按播放降序。返回 total 和 list。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "description": "文案或话题关键词"
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+                  },
+                  "brand": {
+                    "type": "string",
+                    "description": "品牌（按视频里认出的机型）"
+                  },
+                  "category": {
+                    "type": "string",
+                    "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "机型，如 Galaxy Z Fold8"
+                  },
+                  "creator": {
+                    "type": "string",
+                    "description": "local = 博主就在该市场；overseas = 在别的国家。要和 country 一起用"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "description": "只看最近几天发布的"
+                  },
+                  "sort_by": {
+                    "type": "string",
+                    "description": "play_count / digg_count / interaction_count / create_time / market_count"
+                  },
+                  "page": {
+                    "type": "integer",
+                    "description": "页码，从 1 开始"
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "description": "每页条数，最大 100"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/users/search": {
+      "post": {
+        "operationId": "searchAccounts",
+        "summary": "搜索 TikTok 账号",
+        "description": "各品牌官号和竞品官号。默认按粉丝降序。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "description": "昵称关键词"
+                  },
+                  "brand": {
+                    "type": "string",
+                    "description": "品牌"
+                  },
+                  "account_type": {
+                    "type": "string",
+                    "description": "账号类型，不确定先不填"
+                  },
+                  "market": {
+                    "type": "string",
+                    "description": "市场"
+                  },
+                  "sort_by": {
+                    "type": "string",
+                    "description": "follower_count / heart_count / video_count"
+                  },
+                  "page": {
+                    "type": "integer",
+                    "description": "页码，从 1 开始"
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "description": "每页条数，最大 100"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/users/{sec_uid}": {
+      "get": {
+        "operationId": "getAccount",
+        "summary": "TikTok 账号详情",
+        "description": "账号资料和最近 20 条作品。sec_uid 来自搜索账号的结果。",
+        "parameters": [
+          {
+            "name": "sec_uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/trending-hashtags": {
+      "post": {
+        "operationId": "getTrendingHashtags",
+        "summary": "热门话题榜",
+        "description": "官方榜或 App 实时榜。回答时要说明返回的 snapshot_date。",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "official（默认）或 app"
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+                  },
+                  "snapshot_date": {
+                    "type": "string",
+                    "description": "YYYY-MM-DD，不填取最新"
+                  },
+                  "page": {
+                    "type": "integer",
+                    "description": "页码，从 1 开始"
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "description": "每页条数，最大 100"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/videos/{aweme_id}/comments": {
+      "get": {
+        "operationId": "getCachedComments",
+        "summary": "已缓存的热门评论",
+        "description": "只读已缓存评论；status 为 none 表示还没人抓过。",
+        "parameters": [
+          {
+            "name": "aweme_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/overview": {
+      "get": {
+        "operationId": "getOverview",
+        "summary": "品类大盘",
+        "description": "各品牌播放份额、华为排名和份额、领先品牌、5 个品类排名、9 个市场对比、播放最高视频。",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+            },
+            "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+            },
+            "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/creators": {
+      "get": {
+        "operationId": "getCreators",
+        "summary": "达人库",
+        "description": "把所有视频的博主汇总成名单（不含品牌官号）。focus=no_self 只看聊过竞品、没聊过华为的达人。返回前 100 位。",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+            },
+            "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+            },
+            "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "local / overseas，要和 country 一起用"
+            },
+            "description": "local / overseas，要和 country 一起用"
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "只看聊过该品牌的达人"
+            },
+            "description": "只看聊过该品牌的达人"
+          },
+          {
+            "name": "focus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "no_self"
+            },
+            "description": "no_self"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "plays / videos / followers / avg"
+            },
+            "description": "plays / videos / followers / avg"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/sponsored": {
+      "get": {
+        "operationId": "getSponsored",
+        "summary": "竞品达人投放",
+        "description": "带品牌合作/广告标记的视频：各品牌投放条数、播放、达人数，对比自然内容。看 coverage.since 了解数据起始日。",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+            },
+            "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+            },
+            "description": "市场代码：FR 法国 DE 德国 ES 西班牙 IT 意大利 SA 沙特 AE 阿联酋 TH 泰国 MY 马来西亚 US 美国；空 = 全部"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/launches": {
+      "get": {
+        "operationId": "listLaunches",
+        "summary": "发布会列表",
+        "description": "发布会及其新品、对标机型。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/launch": {
+      "get": {
+        "operationId": "getLaunch",
+        "summary": "某场发布会",
+        "description": "各机型视频数、播放、达人数、市场分布、10 周走势、前几位博主。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "发布会 id，来自发布会列表"
+            },
+            "description": "发布会 id，来自发布会列表"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/launch-data": {
+      "get": {
+        "operationId": "getLaunchData",
+        "summary": "客户自己的发布会热门内容数据",
+        "description": "客户官号导出的 Q3/Q4 热门内容，含整体和按类型的平均数据、Q4 相对 Q3 的变化幅度。比较用平均值，Q4 内容发布时间短。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/campaign": {
+      "get": {
+        "operationId": "getCampaign",
+        "summary": "品牌活动复盘",
+        "description": "我方品牌活动话题和官号发布的表现。",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "起始日期 YYYY-MM-DD"
+            },
+            "description": "起始日期 YYYY-MM-DD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/tiktok/insights/account-report": {
+      "get": {
+        "operationId": "getAccountReport",
+        "summary": "官号发布报告",
+        "description": "一个官号一段时间的发布情况：按月汇总、话题、逐条。",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "官号用户名，如 huaweimobile"
+            },
+            "description": "官号用户名，如 huaweimobile"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "hashtag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "只看含该话题的"
+            },
+            "description": "只看含该话题的"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/platforms": {
+      "get": {
+        "operationId": "listSocialPlatforms",
+        "summary": "社媒平台列表",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/accounts": {
+      "get": {
+        "operationId": "listSocialAccounts",
+        "summary": "社媒跟踪的官号",
+        "description": "华为和竞品官号。",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/overview": {
+      "get": {
+        "operationId": "getSocialOverview",
+        "summary": "社媒总览",
+        "description": "帖子和互动总览。",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "YYYY-MM-DD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/posts": {
+      "get": {
+        "operationId": "searchSocialPosts",
+        "summary": "社媒帖子列表",
+        "description": "scope=official 只看官号发的；含付费合作标记。",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "关键词"
+            },
+            "description": "关键词"
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品牌"
+            },
+            "description": "品牌"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "official 只看官号"
+            },
+            "description": "official 只看官号"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "plays / likes / new"
+            },
+            "description": "plays / likes / new"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "页码，从 1 开始"
+            },
+            "description": "页码，从 1 开始"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "每页条数，最大 100"
+            },
+            "description": "每页条数，最大 100"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/insights/overview": {
+      "get": {
+        "operationId": "getSocialInsightOverview",
+        "summary": "社媒品类份额",
+        "description": "同 TikTok 品类大盘，社媒不分市场。",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+            },
+            "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/insights/creators": {
+      "get": {
+        "operationId": "getSocialCreators",
+        "summary": "社媒达人库",
+        "description": "",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+            },
+            "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品牌"
+            },
+            "description": "品牌"
+          },
+          {
+            "name": "focus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "no_self"
+            },
+            "description": "no_self"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "plays / videos / followers / avg"
+            },
+            "description": "plays / videos / followers / avg"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/insights/sponsored": {
+      "get": {
+        "operationId": "getSocialSponsored",
+        "summary": "社媒竞品达人投放",
+        "description": "",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+            },
+            "description": "品类：折叠屏 / 手机 / 耳机 / 手表 / 平板 / 品牌活动"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/insights/launch": {
+      "get": {
+        "operationId": "getSocialLaunch",
+        "summary": "社媒某场发布会",
+        "description": "",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "发布会 id"
+            },
+            "description": "发布会 id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    },
+    "/api/v1/social/account-report": {
+      "get": {
+        "operationId": "getSocialAccountReport",
+        "summary": "社媒官号发布报告",
+        "description": "",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "社媒平台，目前填 instagram",
+              "default": "instagram"
+            },
+            "description": "社媒平台，目前填 instagram"
+          },
+          {
+            "name": "uid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "官号用户名"
+            },
+            "description": "官号用户名"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "YYYY-MM-DD"
+          },
+          {
+            "name": "hashtag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "话题"
+            },
+            "description": "话题"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 {code:0,data:...}；code 非 0 时 message 是中文原因"
+          }
+        }
+      }
+    }
+  }
+}
